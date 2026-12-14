@@ -3,10 +3,18 @@ from pathlib import Path
 from urllib.parse import urljoin,urlsplit,unquote
 import hashlib,json,re,sys,xml.etree.ElementTree as ET
 from source_projection_us import xml_tree,render,verify_projection,normative_body,sha
+import source_projection_us as original_projection
+import source_projection_us_title4 as title4_projection
 ROOT=Path(__file__).resolve().parents[1];BASE='https://nanalab.kr/world-law-us/'
 def load(p):return json.loads(p.read_text(encoding='utf-8-sig'))
-registry=load(ROOT/'content/documents.json');documents=registry['documents'];release=load(ROOT/'content/release.json');assert len(documents)==registry['totalDocuments']==97
-packages=release['sourcePackages'];assert [(r['codeTitle'],r['documents'],r['catalogSha256']) for r in packages]==[(1,39,'24d83a60f762eeb152b6bba2f0df2ba9e9ab09607811b76fe98d42365fd90aec'),(3,58,'45b4bcf6aca55b6980977b15e7bed64e7abe4a0e72edf94bd0f1ef5c4700f8f1')]
+registry=load(ROOT/'content/documents.json');documents=registry['documents'];release=load(ROOT/'content/release.json');assert len(documents)==registry['totalDocuments']==144
+packages=release['sourcePackages'];assert [(r['codeTitle'],r['documents'],r['catalogSha256']) for r in packages[:2]]==[(1,39,'24d83a60f762eeb152b6bba2f0df2ba9e9ab09607811b76fe98d42365fd90aec'),(3,58,'45b4bcf6aca55b6980977b15e7bed64e7abe4a0e72edf94bd0f1ef5c4700f8f1')]
+assert len(packages)==3 and (packages[2]['codeTitle'],packages[2]['documents'],packages[2]['catalogSha256'])==(4,47,'53becf87c914571ceb452ee371e36e90a7e968e493fea2694c49ff9f92446243')
+assert sha((ROOT/'scripts/source_projection_us_title4.py').read_bytes())=='ec3d851810667dfb5ec59480bd370b6eba6a5323461fd664a7b7053354c77a3a'
+assert sha((ROOT/'content/pre-title4-preserved-pages.json').read_bytes())=='ea38cd7d7b3df836920c7da794684645fc11f6550fded11b7435da51cae38a72'
+previousPages=load(ROOT/'content/pre-title4-preserved-pages.json')['pages'];assert len(previousPages)==97 and set(previousPages)=={d['localPath'] for d in documents[:97]}
+for name,digest in previousPages.items():assert sha((ROOT/name).read_bytes())==digest,'Earlier97original bodyHTML changed'
+
 parts=[]
 for package in packages:
  raw=(ROOT/package['catalogPath']).read_bytes();assert sha(raw)==package['catalogSha256'];part=load(ROOT/package['catalogPath']);assert len(part['documents'])==part['totalDocuments']==package['documents'];assert all(d['codeTitle']==package['codeTitle'] for d in part['documents']);parts+=part['documents']
@@ -15,7 +23,7 @@ assert sha((ROOT/'content/title1-preserved-pages.json').read_bytes())=='360257ff
 preserved=load(ROOT/'content/title1-preserved-pages.json')['pages'];assert len(preserved)==39 and set(preserved)=={d['localPath'] for d in documents[:39]}
 for path,digest in preserved.items():assert sha((ROOT/path).read_bytes())==digest,'Earlier Title1bodyHTML changed'
 assert load(ROOT/'additions-catalog.json')==load(ROOT/'document-manifest.json')==registry
-pages=list(ROOT.rglob('*.html'));assert len(pages)==101;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==101
+pages=list(ROOT.rglob('*.html'));assert len(pages)==148;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==148
 canonical=set();links=0
 for page in pages:
  relative=page.relative_to(ROOT).as_posix();raw=page.read_bytes();html=raw.decode('utf-8');assert sha(raw)==manifest['pages'][relative]
@@ -37,24 +45,29 @@ landings=[(ROOT/(p+'index.html')).read_text(encoding='utf-8') for p in ['','en/'
 ids=set();section_ids=set();body_hashes=set()
 for d in documents:
  assert d['id'] not in ids and d['sourceIdentifier'] not in section_ids and d['retainedStatutoryBodySha256'] not in body_hashes;ids.add(d['id']);section_ids.add(d['sourceIdentifier']);body_hashes.add(d['retainedStatutoryBodySha256'])
- assert d['country']=='US' and d['repository']=='world-law-us' and d['kind']=='statutory-code-section' and d['documentLanguage']=='en' and d['codeTitle'] in [1,3]
+ assert d['country']=='US' and d['repository']=='world-law-us' and d['kind']=='statutory-code-section' and d['documentLanguage']=='en' and d['codeTitle'] in [1,3,4]
  if d['codeTitle']==1:
   assert d['sourceReleaseIdentifier']==d['revisionIdentifier']=='Online@119-154' and d['sourcePage']=='https://uscode.house.gov/us/usc/119-154/t1/s'+d['sectionNumber']+'/'
   assert d['sourceIdentifier']=='/us/usc/t1/s'+d['sectionNumber'] and d['canonicalUrl']==BASE+d['localPath'] and d['localPath']=='world-laws/'+d['id']+'.html'
- else:
+ elif d['codeTitle']==3:
   assert d['sourceReleaseIdentifier']==d['revisionIdentifier']=='Online@119-154' and d['sourcePage']=='https://uscode.house.gov/us/usc/119-154/t3/s'+d['sectionNumber']+'/'
   assert d['sourceIdentifier']=='/us/usc/t3/s'+d['sectionNumber'] and d['canonicalUrl']==BASE+d['localPath'] and d['localPath']=='world-laws/'+d['id']+'.html'
+ else:
+  assert d['sourceReleaseIdentifier']==d['revisionIdentifier']=='Online@119-154' and d['sourcePage']=='https://uscode.house.gov/us/usc/119-154/t4/s'+d['sectionNumber']+'/'
+  assert d['sourceIdentifier']=='/us/usc/t4/s'+d['sectionNumber'] and d['canonicalUrl']==BASE+d['localPath'] and d['localPath']=='world-laws/'+d['id']+'.html'
  assert d['effectiveDate'] is None and d['originalExecutionDate'] is None and not d['currentLegalForceCertified'] and not d['authoritativePromulgatedOriginal'] and not d['machineTranslation']
  assert d['sourceReuseReview']['retainedBodyOnlyApproved'] and d['sourceReuseReview']['policy']=='US-government-legislative-text-17USC105' and d['sourceReuseReview']['sourceSha256']==d['sourceSha256']
  assert not d['officialSourceExcerpt'] and d['retainedStatutoryBodyNonWhitespaceCharacters']>0
  html=(ROOT/d['localPath']).read_text(encoding='utf-8');body=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];assert html.count(body)==1 and html.count('<article ')==1 and sha(body)==d['structuredRendering']['htmlSha256']
  for landing in landings:assert landing.count('href="'+d['canonicalUrl']+'"')==1
-urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==101 and set(urls)==canonical
+urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==148 and set(urls)==canonical
 assert 'User-agent: *\nAllow: /' in (ROOT/'robots.txt').read_text(encoding='utf-8')
 private=0;leaves=0;omissions=0
-if len(sys.argv)==3:
+if len(sys.argv)==4:
  tasks=[Path(s).resolve() for s in sys.argv[1:]]
  for package,task in zip(packages,tasks):
+  module=original_projection if package['codeTitle'] in [1,3] else title4_projection
+  xml_tree=module.xml_tree;render=module.render;verify_projection=module.verify_projection;normative_body=module.normative_body
   review=load(task/'source-review.json');source_raw=(task/package['privateXMLFilename']).read_bytes();assert sha(source_raw)==review['sourceXMLSha256']==package['sourceXMLSha256'] and review['allRetainedMaterialReuseApproved'] and review['reviewedOwnCodeSections']==package['documents']
   assert sha((task/'source-review.json').read_bytes())==package['sourceReviewSha256']
   group=[d for d in documents if d['codeTitle']==package['codeTitle']];wanted={d['sourceIdentifier'] for d in group};source=ET.fromstring(source_raw);by_source={n.attrib.get('identifier'):n for n in source.iter() if n.tag.rsplit('}',1)[-1]=='section' and n.attrib.get('identifier') in wanted};assert len(by_source)==package['documents']
@@ -72,8 +85,8 @@ if len(sys.argv)==3:
   try:verify_projection(tree,mutated)
   except (AssertionError,json.JSONDecodeError):pass
   else:raise AssertionError('Corrupt source attribute accepted')
- assert private==97 and leaves==2934 and omissions==169 and sum(d['retainedStatutoryBodyNonWhitespaceCharacters'] for d in documents)==102382
-else:assert len(sys.argv)==1,'Pass both immutable source task directories or neither'
-result={'passed':True,'ownCodeSections':97,'htmlPages':101,'sitemapURLs':101,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private,'retainedLeaves':leaves,'positionOmissions':omissions,'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
-if len(sys.argv)==3:(Path(sys.argv[2])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
+ assert private==144 and leaves==4000 and omissions==257 and sum(d['retainedStatutoryBodyNonWhitespaceCharacters'] for d in documents)==146883
+else:assert len(sys.argv)==1,'Pass all three immutable source task directories or none'
+result={'passed':True,'ownCodeSections':144,'htmlPages':148,'sitemapURLs':148,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private,'retainedLeaves':leaves,'positionOmissions':omissions,'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
+if len(sys.argv)==4:(Path(sys.argv[3])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
 print(json.dumps(result))
