@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "repository": "world-law-us",
+  "publicBase": "https://nanalab.kr/world-law-us/",
+  "counts": {
+    "distinctCodeSections": 39,
+    "sourceTitlePackages": 1,
+    "localNormativeBodyDocuments": 39,
+    "sourceExcerptDocuments": 0,
+    "localLawDocuments": 39,
+    "localHtmlPages": 43,
+    "sitemapUrls": 43,
+    "noteContainedSectionsNotCounted": 14
+  },
+  "asOf": "2026-12-14T01:25:24.305722+00:00",
+  "languages": [
+    "ko",
+    "en",
+    "zh",
+    "es"
+  ],
+  "languagePaths": {
+    "ko": "",
+    "en": "en/",
+    "zh": "zh/",
+    "es": "es/"
+  },
+  "sourceFamily": "OLRC-USLM-positive-law-code-sections",
+  "officialRelease": "Online@119-154",
+  "textOnly": true,
+  "pdfsProvided": false,
+  "imagesProvided": false,
+  "machineTranslation": false,
+  "allFourPublisherIntegrationsInEveryHTML": true,
+  "GTMNoscriptInEveryHTML": true,
+  "localPreviewGuardBeforeIntegrations": true,
+  "sharedBookBanner": "https://nanalab.kr/src_cdn/banner/astra.js",
+  "nationalCompletenessCertified": false,
+  "currentLegalForceCertified": false
+}

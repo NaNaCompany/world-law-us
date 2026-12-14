@@ -1,0 +1,20 @@
+# United States legislation
+
+Original English sections of U.S. Code Title 1, reproduced from the official Office of the Law Revision Counsel USLM release `Online@119-154`.
+
+This initial collection contains 39 own code sections and four interface directories. Fourteen section elements contained inside source notes are not represented as additional code-section pages. This is selected, processed, text-only material, not complete national coverage or independent certification of commencement or current legal force.
+
+The official XML package was retrieved on 2026-12-14. Its XML-created metadata, 2026-09-09, is distinct from the release's current-through label, Public Law 119-154, dated 2026-12-02. Every record preserves these facts separately, along with official source links, the package/XML/section hashes, factual source citation and projection receipts.
+
+The retained statutory body is federal legislative government text. Source notes, source-credit containers, navigation, figures, tables, formulas and external objects are omitted at explicit positions. Factual source credits appear separately as source metadata. Referenced private material, privately authored annotations and images are not licensed by this project merely because an official source refers to them. No missing text is reconstructed. Earlier material in the world-law portal remains unchanged.
+
+Build with Python 3:
+
+```text
+python -B scripts/build_site.py
+python -B scripts/validate_site.py
+```
+
+Private source verification additionally accepts the retained intake directory as the validator's argument. Official source archives and research captures remain outside this public repository.
+
+Every HTML includes the verified GA4, GTM and noscript fallback, Cloudflare Web Analytics and AdSense integrations. A guard precedes network integrations on local preview hosts. Every page loads the stable central book banner and provides the More Apps link. The app has no user-input telemetry. Integration presence is not an assertion that advertisements were served or pages indexed.
