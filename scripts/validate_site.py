@@ -10,10 +10,11 @@ from title6_checks import input_checks as previous_combined_input_checks,validat
 from title7_checks import input_checks as title7_combined_input_checks,validate_documents as validate_title7_documents,validate_private as validate_title7_private
 from title8_checks import input_checks as title8_combined_input_checks,validate_documents as validate_title8_documents,validate_private as validate_title8_private
 from title9_checks import input_checks as title9_combined_input_checks,validate_documents as validate_title9_documents,validate_private as validate_title9_private
-from title10_checks import input_checks as combined_input_checks,validate_documents as validate_title10_documents,validate_private as validate_title10_private
+from title10_checks import input_checks as title10_combined_input_checks,validate_documents as validate_title10_documents,validate_private as validate_title10_private
+from title11_checks import input_checks as combined_input_checks,validate_documents as validate_title11_documents,validate_private as validate_title11_private
 ROOT=Path(__file__).resolve().parents[1];BASE='https://nanalab.kr/world-law-us/'
 def load(p):return json.loads(p.read_text(encoding='utf-8-sig'))
-registry=load(ROOT/'content/documents.json');documents=registry['documents'];release=load(ROOT/'content/release.json');assert len(documents)==registry['totalDocuments']==8127
+registry=load(ROOT/'content/documents.json');documents=registry['documents'];release=load(ROOT/'content/release.json');assert len(documents)==registry['totalDocuments']==8405
 all_packages=release['sourcePackages'];packages=all_packages[:3];assert [(r['codeTitle'],r['documents'],r['catalogSha256']) for r in packages[:2]]==[(1,39,'24d83a60f762eeb152b6bba2f0df2ba9e9ab09607811b76fe98d42365fd90aec'),(3,58,'45b4bcf6aca55b6980977b15e7bed64e7abe4a0e72edf94bd0f1ef5c4700f8f1')]
 assert len(packages)==3 and (packages[2]['codeTitle'],packages[2]['documents'],packages[2]['catalogSha256'])==(4,47,'53becf87c914571ceb452ee371e36e90a7e968e493fea2694c49ff9f92446243')
 assert sha((ROOT/'scripts/source_projection_us_title4.py').read_bytes())=='ec3d851810667dfb5ec59480bd370b6eba6a5323461fd664a7b7053354c77a3a'
@@ -25,7 +26,8 @@ parts=[]
 for package in packages:
  raw=(ROOT/package['catalogPath']).read_bytes();assert sha(raw)==package['catalogSha256'];part=load(ROOT/package['catalogPath']);assert len(part['documents'])==part['totalDocuments']==package['documents'];assert all(d['codeTitle']==package['codeTitle'] for d in part['documents']);parts+=part['documents']
 assert parts==documents[:144]
-title10_views=combined_input_checks(ROOT,registry,release)
+title11_views=combined_input_checks(ROOT,registry,release)
+title10_views=title10_combined_input_checks(title11_views['legacy_root'],title11_views['legacy_registry'],title11_views['legacy_release'])
 title9_views=title9_combined_input_checks(title10_views['legacy_root'],title10_views['legacy_registry'],title10_views['legacy_release'])
 title8_views=title8_combined_input_checks(title9_views['legacy_root'],title9_views['legacy_registry'],title9_views['legacy_release'])
 title7_views=title7_combined_input_checks(title8_views['legacy_root'],title8_views['legacy_registry'],title8_views['legacy_release'])
@@ -35,7 +37,7 @@ assert sha((ROOT/'content/title1-preserved-pages.json').read_bytes())=='360257ff
 preserved=load(ROOT/'content/title1-preserved-pages.json')['pages'];assert len(preserved)==39 and set(preserved)=={d['localPath'] for d in documents[:39]}
 for path,digest in preserved.items():assert sha((ROOT/path).read_bytes())==digest,'Earlier Title1bodyHTML changed'
 assert load(ROOT/'additions-catalog.json')==load(ROOT/'document-manifest.json')==registry
-pages=list(ROOT.rglob('*.html'));assert len(pages)==8131;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==8131
+pages=list(ROOT.rglob('*.html'));assert len(pages)==8409;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==8409
 canonical=set();links=0
 for page in pages:
  relative=page.relative_to(ROOT).as_posix();raw=page.read_bytes();html=raw.decode('utf-8');assert sha(raw)==manifest['pages'][relative]
@@ -59,7 +61,8 @@ title6_documents=validate_title6_documents(title7_views['legacy_root'],title7_vi
 title7_documents=validate_title7_documents(title8_views['legacy_root'],title8_views['legacy_registry'],title8_views['legacy_release'],landings)
 title8_documents=validate_title8_documents(title9_views['legacy_root'],title9_views['legacy_registry'],title9_views['legacy_release'],landings)
 title9_documents=validate_title9_documents(title10_views['legacy_root'],title10_views['legacy_registry'],title10_views['legacy_release'],landings)
-title10_documents=validate_title10_documents(ROOT,registry,release,landings)
+title10_documents=validate_title10_documents(title11_views['legacy_root'],title11_views['legacy_registry'],title11_views['legacy_release'],landings)
+title11_documents=validate_title11_documents(ROOT,registry,release,landings)
 ids=set();section_ids=set();body_hashes=set()
 for d in documents[:144]:
  assert d['id'] not in ids and d['sourceIdentifier'] not in section_ids and d['retainedStatutoryBodySha256'] not in body_hashes;ids.add(d['id']);section_ids.add(d['sourceIdentifier']);body_hashes.add(d['retainedStatutoryBodySha256'])
@@ -78,7 +81,7 @@ for d in documents[:144]:
  assert not d['officialSourceExcerpt'] and d['retainedStatutoryBodyNonWhitespaceCharacters']>0
  html=(ROOT/d['localPath']).read_text(encoding='utf-8');body=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];assert html.count(body)==1 and html.count('<article ')==1 and sha(body)==d['structuredRendering']['htmlSha256']
  for landing in landings:assert landing.count('href="'+d['canonicalUrl']+'"')==1
-urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==8131 and set(urls)==canonical
+urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==8409 and set(urls)==canonical
 assert 'User-agent: *\nAllow: /' in (ROOT/'robots.txt').read_text(encoding='utf-8')
 private=0;leaves=0;omissions=0
 new_private={'privateSources':0,'leaves':0,'omissions':0}
@@ -87,7 +90,8 @@ title7_private={'privateSources':0,'leaves':0,'omissions':0}
 title8_private={'privateSources':0,'leaves':0,'omissions':0}
 title9_private={'privateSources':0,'leaves':0,'omissions':0}
 title10_private={'privateSources':0,'leaves':0,'omissions':0}
-if len(sys.argv)==10:
+title11_private={'privateSources':0,'leaves':0,'omissions':0}
+if len(sys.argv)==11:
  tasks=[Path(s).resolve() for s in sys.argv[1:4]]
  for package,task in zip(packages,tasks):
   module=original_projection if package['codeTitle'] in [1,3] else title4_projection
@@ -116,7 +120,8 @@ if len(sys.argv)==10:
  title8_private=validate_title8_private(ROOT,Path(sys.argv[7]).resolve(),title8_documents)
  title9_private=validate_title9_private(ROOT,Path(sys.argv[8]).resolve(),title9_documents)
  title10_private=validate_title10_private(ROOT,Path(sys.argv[9]).resolve(),title10_documents)
-else:assert len(sys.argv)==1,'Pass all nine immutable source task directories or none'
-result={'passed':True,'ownCodeSections':8127,'sourceSnapshotRecords':8127,'distinctCodeIdentifiers':8124,'newSourceSnapshotRecords':3518,'htmlPages':8131,'sitemapURLs':8131,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private+new_private['privateSources']+title6_private['privateSources']+title7_private['privateSources']+title8_private['privateSources']+title9_private['privateSources']+title10_private['privateSources'],'retainedLeaves':leaves+new_private['leaves']+title6_private['leaves']+title7_private['leaves']+title8_private['leaves']+title9_private['leaves']+title10_private['leaves'],'positionOmissions':omissions+new_private['omissions']+title6_private['omissions']+title7_private['omissions']+title8_private['omissions']+title9_private['omissions']+title10_private['omissions'],'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'newPrivateChecks':title10_private,'fullCodeBodiesUnderRequestedPolicy':8089,'partialTableOmissionDocuments':38,'allEarlierHelpersAndRenderersUnchanged':True,'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
-if len(sys.argv)==10:(Path(sys.argv[9])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
+ title11_private=validate_title11_private(ROOT,Path(sys.argv[10]).resolve(),title11_documents)
+else:assert len(sys.argv)==1,'Pass all ten immutable source task directories or none'
+result={'passed':True,'ownCodeSections':8405,'sourceSnapshotRecords':8405,'distinctCodeIdentifiers':8402,'newSourceSnapshotRecords':278,'htmlPages':8409,'sitemapURLs':8409,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private+new_private['privateSources']+title6_private['privateSources']+title7_private['privateSources']+title8_private['privateSources']+title9_private['privateSources']+title10_private['privateSources']+title11_private['privateSources'],'retainedLeaves':leaves+new_private['leaves']+title6_private['leaves']+title7_private['leaves']+title8_private['leaves']+title9_private['leaves']+title10_private['leaves']+title11_private['leaves'],'positionOmissions':omissions+new_private['omissions']+title6_private['omissions']+title7_private['omissions']+title8_private['omissions']+title9_private['omissions']+title10_private['omissions']+title11_private['omissions'],'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'newPrivateChecks':title11_private,'fullCodeBodiesUnderRequestedPolicy':8367,'partialTableOmissionDocuments':38,'allEarlierHelpersAndRenderersUnchanged':True,'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
+if len(sys.argv)==11:(Path(sys.argv[10])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
 print(json.dumps(result))
