@@ -5,10 +5,11 @@ import hashlib,json,re,sys,xml.etree.ElementTree as ET
 from source_projection_us import xml_tree,render,verify_projection,normative_body,sha
 import source_projection_us as original_projection
 import source_projection_us_title4 as title4_projection
-from title5_checks import input_checks,validate_documents,validate_private
+from title5_checks import input_checks as previous_input_checks,validate_documents as previous_validate_documents,validate_private as previous_validate_private
+from title6_checks import input_checks as combined_input_checks,validate_documents as validate_title6_documents,validate_private as validate_title6_private
 ROOT=Path(__file__).resolve().parents[1];BASE='https://nanalab.kr/world-law-us/'
 def load(p):return json.loads(p.read_text(encoding='utf-8-sig'))
-registry=load(ROOT/'content/documents.json');documents=registry['documents'];release=load(ROOT/'content/release.json');assert len(documents)==registry['totalDocuments']==1273
+registry=load(ROOT/'content/documents.json');documents=registry['documents'];release=load(ROOT/'content/release.json');assert len(documents)==registry['totalDocuments']==1825
 all_packages=release['sourcePackages'];packages=all_packages[:3];assert [(r['codeTitle'],r['documents'],r['catalogSha256']) for r in packages[:2]]==[(1,39,'24d83a60f762eeb152b6bba2f0df2ba9e9ab09607811b76fe98d42365fd90aec'),(3,58,'45b4bcf6aca55b6980977b15e7bed64e7abe4a0e72edf94bd0f1ef5c4700f8f1')]
 assert len(packages)==3 and (packages[2]['codeTitle'],packages[2]['documents'],packages[2]['catalogSha256'])==(4,47,'53becf87c914571ceb452ee371e36e90a7e968e493fea2694c49ff9f92446243')
 assert sha((ROOT/'scripts/source_projection_us_title4.py').read_bytes())=='ec3d851810667dfb5ec59480bd370b6eba6a5323461fd664a7b7053354c77a3a'
@@ -20,12 +21,13 @@ parts=[]
 for package in packages:
  raw=(ROOT/package['catalogPath']).read_bytes();assert sha(raw)==package['catalogSha256'];part=load(ROOT/package['catalogPath']);assert len(part['documents'])==part['totalDocuments']==package['documents'];assert all(d['codeTitle']==package['codeTitle'] for d in part['documents']);parts+=part['documents']
 assert parts==documents[:144]
-title5_documents=input_checks(ROOT,registry,release)
+views=combined_input_checks(ROOT,registry,release)
+title5_documents=previous_input_checks(ROOT,views['legacy_registry'],views['legacy_release'])
 assert sha((ROOT/'content/title1-preserved-pages.json').read_bytes())=='360257fff30cb65f1001ddf2de51019447ffd6d147313af818b6d45da05d5fd7'
 preserved=load(ROOT/'content/title1-preserved-pages.json')['pages'];assert len(preserved)==39 and set(preserved)=={d['localPath'] for d in documents[:39]}
 for path,digest in preserved.items():assert sha((ROOT/path).read_bytes())==digest,'Earlier Title1bodyHTML changed'
 assert load(ROOT/'additions-catalog.json')==load(ROOT/'document-manifest.json')==registry
-pages=list(ROOT.rglob('*.html'));assert len(pages)==1277;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==1277
+pages=list(ROOT.rglob('*.html'));assert len(pages)==1829;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==1829
 canonical=set();links=0
 for page in pages:
  relative=page.relative_to(ROOT).as_posix();raw=page.read_bytes();html=raw.decode('utf-8');assert sha(raw)==manifest['pages'][relative]
@@ -44,7 +46,8 @@ for page in pages:
   if u.netloc=='nanalab.kr' and u.path.startswith('/world-law-us/'):
    path=unquote(u.path[len('/world-law-us/'):]);path+='index.html' if not path or path.endswith('/') else '';assert (ROOT/path).is_file(),(relative,path);links+=1
 landings=[(ROOT/(p+'index.html')).read_text(encoding='utf-8') for p in ['','en/','zh/','es/']]
-title5_documents=validate_documents(ROOT,documents,release,landings)
+title5_documents=previous_validate_documents(views['legacy_root'],documents[:1273],views['legacy_release'],landings)
+title6_documents=validate_title6_documents(ROOT,registry,release,landings)
 ids=set();section_ids=set();body_hashes=set()
 for d in documents[:144]:
  assert d['id'] not in ids and d['sourceIdentifier'] not in section_ids and d['retainedStatutoryBodySha256'] not in body_hashes;ids.add(d['id']);section_ids.add(d['sourceIdentifier']);body_hashes.add(d['retainedStatutoryBodySha256'])
@@ -63,11 +66,12 @@ for d in documents[:144]:
  assert not d['officialSourceExcerpt'] and d['retainedStatutoryBodyNonWhitespaceCharacters']>0
  html=(ROOT/d['localPath']).read_text(encoding='utf-8');body=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];assert html.count(body)==1 and html.count('<article ')==1 and sha(body)==d['structuredRendering']['htmlSha256']
  for landing in landings:assert landing.count('href="'+d['canonicalUrl']+'"')==1
-urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==1277 and set(urls)==canonical
+urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==1829 and set(urls)==canonical
 assert 'User-agent: *\nAllow: /' in (ROOT/'robots.txt').read_text(encoding='utf-8')
 private=0;leaves=0;omissions=0
 new_private={'privateSources':0,'leaves':0,'omissions':0}
-if len(sys.argv)==5:
+title6_private={'privateSources':0,'leaves':0,'omissions':0}
+if len(sys.argv)==6:
  tasks=[Path(s).resolve() for s in sys.argv[1:4]]
  for package,task in zip(packages,tasks):
   module=original_projection if package['codeTitle'] in [1,3] else title4_projection
@@ -90,8 +94,9 @@ if len(sys.argv)==5:
   except (AssertionError,json.JSONDecodeError):pass
   else:raise AssertionError('Corrupt source attribute accepted')
  assert private==144 and leaves==4000 and omissions==257 and sum(d['retainedStatutoryBodyNonWhitespaceCharacters'] for d in documents[:144])==146883
- new_private=validate_private(ROOT,Path(sys.argv[4]).resolve(),title5_documents)
-else:assert len(sys.argv)==1,'Pass all four immutable source task directories or none'
-result={'passed':True,'ownCodeSections':1273,'sourceSnapshotRecords':1273,'distinctCodeIdentifiers':1271,'oldOriginalSourceRecordsValidated':144,'newSourceSnapshotRecords':1129,'htmlPages':1277,'sitemapURLs':1277,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private+new_private['privateSources'],'retainedLeaves':leaves+new_private['leaves'],'positionOmissions':omissions+new_private['omissions'],'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'newPrivateChecks':new_private,'fullCodeBodiesUnderRequestedPolicy':1264,'partialTableOmissionDocuments':9,'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
-if len(sys.argv)==5:(Path(sys.argv[4])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
+ new_private=previous_validate_private(ROOT,Path(sys.argv[4]).resolve(),title5_documents)
+ title6_private=validate_title6_private(ROOT,Path(sys.argv[5]).resolve(),title6_documents)
+else:assert len(sys.argv)==1,'Pass all five immutable source task directories or none'
+result={'passed':True,'ownCodeSections':1825,'sourceSnapshotRecords':1825,'distinctCodeIdentifiers':1823,'oldOriginalSourceRecordsValidated':144,'previousTitle5SourcesValidated':1129,'newSourceSnapshotRecords':552,'htmlPages':1829,'sitemapURLs':1829,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private+new_private['privateSources']+title6_private['privateSources'],'retainedLeaves':leaves+new_private['leaves']+title6_private['leaves'],'positionOmissions':omissions+new_private['omissions']+title6_private['omissions'],'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'previousTitle5PrivateChecks':new_private,'newPrivateChecks':title6_private,'fullCodeBodiesUnderRequestedPolicy':1816,'partialTableOmissionDocuments':9,'nonPositiveTitle6SeparatelyIdentified':True,'legacyTitle5HelperAndAllOldRenderersUnchanged':True,'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
+if len(sys.argv)==6:(Path(sys.argv[5])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
 print(json.dumps(result))

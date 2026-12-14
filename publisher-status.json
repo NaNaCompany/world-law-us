@@ -3,19 +3,19 @@
   "repository": "world-law-us",
   "publicBase": "https://nanalab.kr/world-law-us/",
   "counts": {
-    "distinctCodeSections": 1271,
-    "sourceSnapshotRecords": 1273,
-    "sourceTitlePackages": 4,
-    "localNormativeBodyDocuments": 1264,
+    "distinctCodeSections": 1823,
+    "sourceSnapshotRecords": 1825,
+    "sourceTitlePackages": 5,
+    "localNormativeBodyDocuments": 1816,
     "sourceExcerptDocuments": 9,
-    "localLawDocuments": 1273,
-    "localHtmlPages": 1277,
-    "sitemapUrls": 1277,
-    "noteContainedSectionsNotCounted": 235,
-    "emptyStatusOnlySourceBlocksNotCounted": 40,
-    "emptyRepealedPlaceholdersNotCounted": 33
+    "localLawDocuments": 1825,
+    "localHtmlPages": 1829,
+    "sitemapUrls": 1829,
+    "noteContainedSectionsNotCounted": 296,
+    "emptyStatusOnlySourceBlocksNotCounted": 57,
+    "emptyRepealedPlaceholdersNotCounted": 44
   },
-  "asOf": "2026-12-14T03:32:00.284252+00:00",
+  "asOf": "2026-12-14T04:07:10.400520+00:00",
   "languages": [
     "ko",
     "en",
@@ -28,7 +28,11 @@
     "zh": "zh/",
     "es": "es/"
   },
-  "sourceFamily": "OLRC-USLM-positive-law-code-sections",
+  "sourceFamily": "OLRC-USLM-code-sections-mixed-title-status",
+  "sourceFamilies": [
+    "OLRC-USLM-positive-law-code-sections",
+    "OLRC-USLM-nonpositive-law-code-sections"
+  ],
   "officialRelease": "Online@119-154",
   "textOnly": true,
   "pdfsProvided": false,

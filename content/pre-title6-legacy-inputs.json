@@ -1,0 +1,92 @@
+{
+  "registryHeader": {
+    "schemaVersion": 1,
+    "repository": "world-law-us",
+    "country": "US",
+    "sourceFamily": "OLRC-USLM-positive-law-code-sections",
+    "totalDocuments": 1273,
+    "distinctCodeSections": 1271,
+    "officialRelease": "Online@119-154",
+    "sourceSnapshotRecords": 1273,
+    "distinctRetainedBodyHashes": 1260
+  },
+  "release": {
+    "asOf": "2026-12-14T03:32:00.284252+00:00",
+    "sourceRelease": "Online@119-154",
+    "sourcePackages": [
+      {
+        "codeTitle": 1,
+        "catalogPath": "catalog-shards/us-title1-pl119-154-20261214.json",
+        "catalogSha256": "24d83a60f762eeb152b6bba2f0df2ba9e9ab09607811b76fe98d42365fd90aec",
+        "documents": 39,
+        "sourceXMLSha256": "0a8058de6a64014bbd16d68e3c697b15b1c6b527e8551cb49d1a445820f3853e",
+        "sourceReviewSha256": "c34d06679dd1ffd72086c15d3fb3c0d71ae7bad33b94be53845beb4c6b9997ce",
+        "privateXMLFilename": "title01-source.xml",
+        "retainedStatutoryNonWhitespaceCharacters": 31307,
+        "retainedLeaves": 631,
+        "omittedSubtrees": 59,
+        "noteContainedSectionsNotCounted": 14,
+        "emptyRepealedPlaceholdersNotCounted": 0
+      },
+      {
+        "codeTitle": 3,
+        "catalogPath": "catalog-shards/us-title3-pl119-154-20261214.json",
+        "catalogSha256": "45b4bcf6aca55b6980977b15e7bed64e7abe4a0e72edf94bd0f1ef5c4700f8f1",
+        "documents": 58,
+        "sourceXMLSha256": "0df1529b3d3819bf6f1c779572e791c313e859cebc7706314c37948070a22326",
+        "sourceReviewSha256": "d0e2008c589b85583a45046ed2a83e02e0e85b12b24968f7c97bb8f54b6dfa05",
+        "privateXMLFilename": "title03-source.xml",
+        "retainedStatutoryNonWhitespaceCharacters": 71075,
+        "retainedLeaves": 2303,
+        "omittedSubtrees": 110,
+        "noteContainedSectionsNotCounted": 24,
+        "emptyRepealedPlaceholdersNotCounted": 6
+      },
+      {
+        "codeTitle": 4,
+        "catalogPath": "catalog-shards/us-title4-pl119-154-20261214.json",
+        "catalogSha256": "53becf87c914571ceb452ee371e36e90a7e968e493fea2694c49ff9f92446243",
+        "documents": 47,
+        "sourceXMLSha256": "fb8bb2cac04aefd358c6026c3a0f369cba732a4154fae3c7e3a74491e518aec9",
+        "sourceReviewSha256": "060ff1f3a3082d814616932ae4bfa4837f7eba8d2e69955a4bffde366809b7d9",
+        "privateXMLFilename": "title04-source.xml",
+        "retainedStatutoryNonWhitespaceCharacters": 44501,
+        "retainedLeaves": 1066,
+        "omittedSubtrees": 88,
+        "noteContainedSectionsNotCounted": 4,
+        "emptyRepealedPlaceholdersNotCounted": 0,
+        "renderer": "uslm-section-text-v2-omitted-xhtml",
+        "rendererSha256": "ec3d851810667dfb5ec59480bd370b6eba6a5323461fd664a7b7053354c77a3a"
+      },
+      {
+        "codeTitle": 5,
+        "catalogPath": "catalog-shards/us-title5-pl119-154-20261214.json",
+        "catalogSha256": "413f8edef8ccd0de54ef99453f773cb4d7909a65171c5e6b579c1bfdbb475ebc",
+        "documents": 1129,
+        "distinctCodeIdentifiers": 1127,
+        "sourceXMLSha256": "624ae40ad14dd3251e5a6440889483bce55159f37d02f114cbe130b1b42e1e0a",
+        "sourceReviewSha256": "4d295323295da91deeb61c0d2cc1d6613b7fe854b69bd4167e52864408e473f8",
+        "privateXMLFilename": "title05-source.xml",
+        "retainedStatutoryNonWhitespaceCharacters": 2524013,
+        "retainedLeaves": 72578,
+        "omittedSubtrees": 2331,
+        "noteContainedSectionsNotCounted": 193,
+        "emptyStatusOnlySourceBlocksNotCounted": 34,
+        "normativeTableOmissionSubtrees": 12,
+        "sourceExcerptDocuments": 9,
+        "sameProseDifferentContextGroups": 9,
+        "sameNumberedSeparateEnactmentGroups": 2,
+        "renderer": "uslm-section-text-v3-title5",
+        "rendererSha256": "2bcf59ac9135c0b1c14d8e536d371708b5d7a30f78a29705993f9233ff70c888",
+        "pinsSha256": "98deeff5d8b08ab13d77d688aa0596caa185cf28c8a8a925d10d08e1e013b1e8"
+      }
+    ],
+    "newCodeSections": 47,
+    "newSourceTitlePackages": 1,
+    "newLegalAmendmentsAsserted": 0,
+    "nationalCompletenessCertified": false,
+    "sourceXMLCreatedIsNotReleaseDate": true,
+    "newCodeSectionSourceSnapshots": 1129,
+    "newDistinctCodeIdentifiers": 1127
+  }
+}
