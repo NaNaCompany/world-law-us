@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-14T05:37:55.861912+00:00",
+  "asOf": "2026-12-14T06:15:10.703567+00:00",
   "sourceRelease": "Online@119-154",
   "sourcePackages": [
     {
@@ -139,6 +139,30 @@
       "renderer": "uslm-section-text-v6-title8",
       "rendererSha256": "aa8019ce32c8f7001fa33c62e64bf0d1b425412526793b97782812344c31f896",
       "pinsSha256": "7bf660702b0a9e55635a36b9883be5492d744d5d3e3b23b92c2dd70406af73dc"
+    },
+    {
+      "codeTitle": 9,
+      "sourceFamily": "OLRC-USLM-positive-law-code-sections",
+      "positiveLawTitleMetadataObserved": true,
+      "catalogPath": "catalog-shards/us-title9-pl119-154-20261214.json",
+      "catalogSha256": "d9c86dafb3a1c3e4cf5c35e858dc5bd50ab2bd8792ca5d9fb14c9e6d7c1623be",
+      "documents": 33,
+      "distinctCodeIdentifiers": 33,
+      "sourceXMLSha256": "817af17f4d426b6fa4a3c561cb4a22591cb6ff53f7c7ca5101ca4a587589ca2e",
+      "sourceReviewSha256": "b67ddf6612a31ad261bf3a013dc13a33e37af4b05a78d2a8d34f3217e5f30842",
+      "privateXMLFilename": "title09-source.xml",
+      "retainedStatutoryNonWhitespaceCharacters": 18464,
+      "retainedLeaves": 429,
+      "omittedSubtrees": 66,
+      "noteContainedSectionsNotCounted": 0,
+      "emptyStatusOnlySourceBlocksNotCounted": 0,
+      "normativeTableOmissionSubtrees": 0,
+      "sourceExcerptDocuments": 0,
+      "sameProseDifferentContextGroups": 0,
+      "sameNumberedSeparateEnactmentGroups": 0,
+      "renderer": "uslm-section-text-v7-title9",
+      "rendererSha256": "f79369178faa0b23b22aca2ae5aacbec28803b4be2bb113715ffe7f7deebc177",
+      "pinsSha256": "f060e89f9da93a73b272c40d6c8f2ccbc62136d1c042662ff02c4df1a0f22a2b"
     }
   ],
   "newCodeSections": 47,
@@ -146,6 +170,6 @@
   "newLegalAmendmentsAsserted": 0,
   "nationalCompletenessCertified": false,
   "sourceXMLCreatedIsNotReleaseDate": true,
-  "newCodeSectionSourceSnapshots": 286,
-  "newDistinctCodeIdentifiers": 286
+  "newCodeSectionSourceSnapshots": 33,
+  "newDistinctCodeIdentifiers": 33
 }
