@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-14T02:38:52.537455+00:00",
+  "asOf": "2026-12-14T03:32:00.284252+00:00",
   "sourceRelease": "Online@119-154",
   "sourcePackages": [
     {
@@ -45,11 +45,35 @@
       "emptyRepealedPlaceholdersNotCounted": 0,
       "renderer": "uslm-section-text-v2-omitted-xhtml",
       "rendererSha256": "ec3d851810667dfb5ec59480bd370b6eba6a5323461fd664a7b7053354c77a3a"
+    },
+    {
+      "codeTitle": 5,
+      "catalogPath": "catalog-shards/us-title5-pl119-154-20261214.json",
+      "catalogSha256": "413f8edef8ccd0de54ef99453f773cb4d7909a65171c5e6b579c1bfdbb475ebc",
+      "documents": 1129,
+      "distinctCodeIdentifiers": 1127,
+      "sourceXMLSha256": "624ae40ad14dd3251e5a6440889483bce55159f37d02f114cbe130b1b42e1e0a",
+      "sourceReviewSha256": "4d295323295da91deeb61c0d2cc1d6613b7fe854b69bd4167e52864408e473f8",
+      "privateXMLFilename": "title05-source.xml",
+      "retainedStatutoryNonWhitespaceCharacters": 2524013,
+      "retainedLeaves": 72578,
+      "omittedSubtrees": 2331,
+      "noteContainedSectionsNotCounted": 193,
+      "emptyStatusOnlySourceBlocksNotCounted": 34,
+      "normativeTableOmissionSubtrees": 12,
+      "sourceExcerptDocuments": 9,
+      "sameProseDifferentContextGroups": 9,
+      "sameNumberedSeparateEnactmentGroups": 2,
+      "renderer": "uslm-section-text-v3-title5",
+      "rendererSha256": "2bcf59ac9135c0b1c14d8e536d371708b5d7a30f78a29705993f9233ff70c888",
+      "pinsSha256": "98deeff5d8b08ab13d77d688aa0596caa185cf28c8a8a925d10d08e1e013b1e8"
     }
   ],
   "newCodeSections": 47,
   "newSourceTitlePackages": 1,
   "newLegalAmendmentsAsserted": 0,
   "nationalCompletenessCertified": false,
-  "sourceXMLCreatedIsNotReleaseDate": true
+  "sourceXMLCreatedIsNotReleaseDate": true,
+  "newCodeSectionSourceSnapshots": 1129,
+  "newDistinctCodeIdentifiers": 1127
 }
