@@ -5,9 +5,17 @@ import hashlib,json,re,sys,xml.etree.ElementTree as ET
 from source_projection_us import xml_tree,render,verify_projection,normative_body,sha
 ROOT=Path(__file__).resolve().parents[1];BASE='https://nanalab.kr/world-law-us/'
 def load(p):return json.loads(p.read_text(encoding='utf-8-sig'))
-registry=load(ROOT/'content/documents.json');documents=registry['documents'];assert len(documents)==registry['totalDocuments']==39
-assert load(ROOT/'catalog-shards/us-title1-pl119-154-20261214.json')==load(ROOT/'additions-catalog.json')==load(ROOT/'document-manifest.json')==registry
-pages=list(ROOT.rglob('*.html'));assert len(pages)==43;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==43
+registry=load(ROOT/'content/documents.json');documents=registry['documents'];release=load(ROOT/'content/release.json');assert len(documents)==registry['totalDocuments']==97
+packages=release['sourcePackages'];assert [(r['codeTitle'],r['documents'],r['catalogSha256']) for r in packages]==[(1,39,'24d83a60f762eeb152b6bba2f0df2ba9e9ab09607811b76fe98d42365fd90aec'),(3,58,'45b4bcf6aca55b6980977b15e7bed64e7abe4a0e72edf94bd0f1ef5c4700f8f1')]
+parts=[]
+for package in packages:
+ raw=(ROOT/package['catalogPath']).read_bytes();assert sha(raw)==package['catalogSha256'];part=load(ROOT/package['catalogPath']);assert len(part['documents'])==part['totalDocuments']==package['documents'];assert all(d['codeTitle']==package['codeTitle'] for d in part['documents']);parts+=part['documents']
+assert parts==documents
+assert sha((ROOT/'content/title1-preserved-pages.json').read_bytes())=='360257fff30cb65f1001ddf2de51019447ffd6d147313af818b6d45da05d5fd7'
+preserved=load(ROOT/'content/title1-preserved-pages.json')['pages'];assert len(preserved)==39 and set(preserved)=={d['localPath'] for d in documents[:39]}
+for path,digest in preserved.items():assert sha((ROOT/path).read_bytes())==digest,'Earlier Title1bodyHTML changed'
+assert load(ROOT/'additions-catalog.json')==load(ROOT/'document-manifest.json')==registry
+pages=list(ROOT.rglob('*.html'));assert len(pages)==101;manifest=load(ROOT/'site-manifest.json');assert len(manifest['pages'])==101
 canonical=set();links=0
 for page in pages:
  relative=page.relative_to(ROOT).as_posix();raw=page.read_bytes();html=raw.decode('utf-8');assert sha(raw)==manifest['pages'][relative]
@@ -29,33 +37,43 @@ landings=[(ROOT/(p+'index.html')).read_text(encoding='utf-8') for p in ['','en/'
 ids=set();section_ids=set();body_hashes=set()
 for d in documents:
  assert d['id'] not in ids and d['sourceIdentifier'] not in section_ids and d['retainedStatutoryBodySha256'] not in body_hashes;ids.add(d['id']);section_ids.add(d['sourceIdentifier']);body_hashes.add(d['retainedStatutoryBodySha256'])
- assert d['country']=='US' and d['repository']=='world-law-us' and d['kind']=='statutory-code-section' and d['documentLanguage']=='en' and d['codeTitle']==1
- assert d['sourceReleaseIdentifier']==d['revisionIdentifier']=='Online@119-154' and d['sourcePage']=='https://uscode.house.gov/us/usc/119-154/t1/s'+d['sectionNumber']+'/'
- assert d['sourceIdentifier']=='/us/usc/t1/s'+d['sectionNumber'] and d['canonicalUrl']==BASE+d['localPath'] and d['localPath']=='world-laws/'+d['id']+'.html'
+ assert d['country']=='US' and d['repository']=='world-law-us' and d['kind']=='statutory-code-section' and d['documentLanguage']=='en' and d['codeTitle'] in [1,3]
+ if d['codeTitle']==1:
+  assert d['sourceReleaseIdentifier']==d['revisionIdentifier']=='Online@119-154' and d['sourcePage']=='https://uscode.house.gov/us/usc/119-154/t1/s'+d['sectionNumber']+'/'
+  assert d['sourceIdentifier']=='/us/usc/t1/s'+d['sectionNumber'] and d['canonicalUrl']==BASE+d['localPath'] and d['localPath']=='world-laws/'+d['id']+'.html'
+ else:
+  assert d['sourceReleaseIdentifier']==d['revisionIdentifier']=='Online@119-154' and d['sourcePage']=='https://uscode.house.gov/us/usc/119-154/t3/s'+d['sectionNumber']+'/'
+  assert d['sourceIdentifier']=='/us/usc/t3/s'+d['sectionNumber'] and d['canonicalUrl']==BASE+d['localPath'] and d['localPath']=='world-laws/'+d['id']+'.html'
  assert d['effectiveDate'] is None and d['originalExecutionDate'] is None and not d['currentLegalForceCertified'] and not d['authoritativePromulgatedOriginal'] and not d['machineTranslation']
  assert d['sourceReuseReview']['retainedBodyOnlyApproved'] and d['sourceReuseReview']['policy']=='US-government-legislative-text-17USC105' and d['sourceReuseReview']['sourceSha256']==d['sourceSha256']
  assert not d['officialSourceExcerpt'] and d['retainedStatutoryBodyNonWhitespaceCharacters']>0
  html=(ROOT/d['localPath']).read_text(encoding='utf-8');body=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];assert html.count(body)==1 and html.count('<article ')==1 and sha(body)==d['structuredRendering']['htmlSha256']
  for landing in landings:assert landing.count('href="'+d['canonicalUrl']+'"')==1
-urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==43 and set(urls)==canonical
+urls=[n.text for n in ET.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc')];assert len(urls)==len(set(urls))==101 and set(urls)==canonical
 assert 'User-agent: *\nAllow: /' in (ROOT/'robots.txt').read_text(encoding='utf-8')
 private=0;leaves=0;omissions=0
-if len(sys.argv)==2:
- task=Path(sys.argv[1]).resolve();review=load(task/'source-review.json');source_raw=(task/'title01-source.xml').read_bytes();assert sha(source_raw)==review['sourceXMLSha256'] and review['allRetainedMaterialReuseApproved'] and review['reviewedOwnCodeSections']==39
- source=ET.fromstring(source_raw);by_source={n.attrib.get('identifier'):n for n in source.iter() if n.tag.rsplit('}',1)[-1]=='section' and n.attrib.get('identifier') in section_ids};assert len(by_source)==39
- for d in documents:
-  section=by_source[d['sourceIdentifier']];tree=xml_tree(section);fragment=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];generated,text,structure,excluded=render(tree,d['sourcePage']);proof=verify_projection(tree,fragment)
-  assert generated==fragment and structure==d['structuredRendering'] and excluded==d['omissions'] and proof==d['projection'] and sha(normative_body(section))==d['retainedStatutoryBodySha256']
-  assert sha(ET.tostring(section,encoding='utf-8'))==d['sourceSectionXMLSha256'];private+=1;leaves+=proof['retainedLeaves'];omissions+=proof['omittedSubtrees']
- d=documents[0];tree=xml_tree(by_source[d['sourceIdentifier']]);fragment=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];mutated,n=re.subn(r'(<span data-ul="\d+">)',r'\1CORRUPTED',fragment,count=1);assert n==1
- try:verify_projection(tree,mutated)
- except AssertionError:pass
- else:raise AssertionError('Corrupt retained source text accepted')
- mutated=fragment.replace('data-ua="','data-ua="CORRUPTED',1)
- try:verify_projection(tree,mutated)
- except (AssertionError,json.JSONDecodeError):pass
- else:raise AssertionError('Corrupt source attribute accepted')
- assert omissions==59 and sum(d['retainedStatutoryBodyNonWhitespaceCharacters'] for d in documents)==31307
-result={'passed':True,'ownCodeSections':39,'htmlPages':43,'sitemapURLs':43,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private,'retainedLeaves':leaves,'positionOmissions':omissions,'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
-if len(sys.argv)==2:(Path(sys.argv[1])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
+if len(sys.argv)==3:
+ tasks=[Path(s).resolve() for s in sys.argv[1:]]
+ for package,task in zip(packages,tasks):
+  review=load(task/'source-review.json');source_raw=(task/package['privateXMLFilename']).read_bytes();assert sha(source_raw)==review['sourceXMLSha256']==package['sourceXMLSha256'] and review['allRetainedMaterialReuseApproved'] and review['reviewedOwnCodeSections']==package['documents']
+  assert sha((task/'source-review.json').read_bytes())==package['sourceReviewSha256']
+  group=[d for d in documents if d['codeTitle']==package['codeTitle']];wanted={d['sourceIdentifier'] for d in group};source=ET.fromstring(source_raw);by_source={n.attrib.get('identifier'):n for n in source.iter() if n.tag.rsplit('}',1)[-1]=='section' and n.attrib.get('identifier') in wanted};assert len(by_source)==package['documents']
+  package_leaves=0;package_omits=0
+  for d in group:
+   section=by_source[d['sourceIdentifier']];tree=xml_tree(section);fragment=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];generated,text,structure,excluded=render(tree,d['sourcePage']);proof=verify_projection(tree,fragment)
+   assert generated==fragment and structure==d['structuredRendering'] and excluded==d['omissions'] and proof==d['projection'] and sha(normative_body(section))==d['retainedStatutoryBodySha256']
+   assert sha(ET.tostring(section,encoding='utf-8'))==d['sourceSectionXMLSha256'];private+=1;leaves+=proof['retainedLeaves'];omissions+=proof['omittedSubtrees'];package_leaves+=proof['retainedLeaves'];package_omits+=proof['omittedSubtrees']
+  assert package_leaves==package['retainedLeaves'] and package_omits==package['omittedSubtrees'] and sum(d['retainedStatutoryBodyNonWhitespaceCharacters'] for d in group)==package['retainedStatutoryNonWhitespaceCharacters']
+  d=group[0];tree=xml_tree(by_source[d['sourceIdentifier']]);fragment=load(ROOT/'content/bodies'/(d['id']+'.json'))['html'];mutated,n=re.subn(r'(<span data-ul="\d+">)',r'\1CORRUPTED',fragment,count=1);assert n==1
+  try:verify_projection(tree,mutated)
+  except AssertionError:pass
+  else:raise AssertionError('Corrupt retained source text accepted')
+  mutated=fragment.replace('data-ua="','data-ua="CORRUPTED',1)
+  try:verify_projection(tree,mutated)
+  except (AssertionError,json.JSONDecodeError):pass
+  else:raise AssertionError('Corrupt source attribute accepted')
+ assert private==97 and leaves==2934 and omissions==169 and sum(d['retainedStatutoryBodyNonWhitespaceCharacters'] for d in documents)==102382
+else:assert len(sys.argv)==1,'Pass both immutable source task directories or neither'
+result={'passed':True,'ownCodeSections':97,'htmlPages':101,'sitemapURLs':101,'internalLinksChecked':links,'privateOfficialSourcesReprojected':private,'retainedLeaves':leaves,'positionOmissions':omissions,'allFourPublisherTagsAndNoscript':True,'localPreviewGuardBeforeNetworkScripts':True,'centralBookBannerInEveryHTML':True,'originalXMLNotNormalized':True,'mutatedTextAndAttributesRejected':bool(private),'nationalCompletenessCertified':False,'currentLegalForceCertified':False}
+if len(sys.argv)==3:(Path(sys.argv[2])/'source-check.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8',newline='\n')
 print(json.dumps(result))

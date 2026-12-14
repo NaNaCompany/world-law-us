@@ -1,8 +1,37 @@
 {
-  "asOf": "2026-12-14T01:25:24.305722+00:00",
+  "asOf": "2026-12-14T02:12:30.387612+00:00",
   "sourceRelease": "Online@119-154",
-  "sourceReviewSha256": "c34d06679dd1ffd72086c15d3fb3c0d71ae7bad33b94be53845beb4c6b9997ce",
-  "newCodeSections": 39,
+  "sourcePackages": [
+    {
+      "codeTitle": 1,
+      "catalogPath": "catalog-shards/us-title1-pl119-154-20261214.json",
+      "catalogSha256": "24d83a60f762eeb152b6bba2f0df2ba9e9ab09607811b76fe98d42365fd90aec",
+      "documents": 39,
+      "sourceXMLSha256": "0a8058de6a64014bbd16d68e3c697b15b1c6b527e8551cb49d1a445820f3853e",
+      "sourceReviewSha256": "c34d06679dd1ffd72086c15d3fb3c0d71ae7bad33b94be53845beb4c6b9997ce",
+      "privateXMLFilename": "title01-source.xml",
+      "retainedStatutoryNonWhitespaceCharacters": 31307,
+      "retainedLeaves": 631,
+      "omittedSubtrees": 59,
+      "noteContainedSectionsNotCounted": 14,
+      "emptyRepealedPlaceholdersNotCounted": 0
+    },
+    {
+      "codeTitle": 3,
+      "catalogPath": "catalog-shards/us-title3-pl119-154-20261214.json",
+      "catalogSha256": "45b4bcf6aca55b6980977b15e7bed64e7abe4a0e72edf94bd0f1ef5c4700f8f1",
+      "documents": 58,
+      "sourceXMLSha256": "0df1529b3d3819bf6f1c779572e791c313e859cebc7706314c37948070a22326",
+      "sourceReviewSha256": "d0e2008c589b85583a45046ed2a83e02e0e85b12b24968f7c97bb8f54b6dfa05",
+      "privateXMLFilename": "title03-source.xml",
+      "retainedStatutoryNonWhitespaceCharacters": 71075,
+      "retainedLeaves": 2303,
+      "omittedSubtrees": 110,
+      "noteContainedSectionsNotCounted": 24,
+      "emptyRepealedPlaceholdersNotCounted": 6
+    }
+  ],
+  "newCodeSections": 58,
   "newSourceTitlePackages": 1,
   "newLegalAmendmentsAsserted": 0,
   "nationalCompletenessCertified": false,
